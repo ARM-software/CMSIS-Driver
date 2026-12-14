@@ -578,7 +578,6 @@ void AT_Parser_Execute (void) {
 */
 static int32_t ReceiveData (void) {
   static uint32_t sz_buf;
-  static uint32_t n_prev;
   BUF_MEM *buf;
   uint32_t n, cnt, num;
   int32_t err;
@@ -591,11 +590,6 @@ static int32_t ReceiveData (void) {
   err = 0;
   num = 0U;
   n = Serial_GetRxCount();
-
-  if (n == n_prev) {
-    /* No new bytes received */
-    n = 0U;
-  }
 
   while (num < n) {
     /* Determine free space in the buffer */

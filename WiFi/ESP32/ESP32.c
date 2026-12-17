@@ -3714,6 +3714,9 @@ static int32_t CmdSend (uint8_t cmd, char *buf, int32_t num) {
   rval = -1;
 
   if (CmdSetWFE(cmd) == 0) {
+    /* Discard flags left over from a timed-out previous command */
+    AT_ClearResponseFlags();
+
     /* Command registered, append CRLF */
     num += sprintf (&buf[num], "%s", Ctrl_CRLF);
 

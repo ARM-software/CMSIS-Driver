@@ -425,6 +425,16 @@ void AT_Notify (uint32_t event, void *arg) {
 
 
 /**
+  Clear pending response event flags before sending a new AT command.
+*/
+void AT_ClearResponseFlags (void) {
+  osEventFlagsClear (pCtrl->evflags_id, WIFI_WAIT_RESP_GENERIC |
+                                        WIFI_WAIT_TX_REQUEST    |
+                                        WIFI_WAIT_TX_DONE);
+}
+
+
+/**
   Wait for response with timeout.
 
   \return -2: no response, error

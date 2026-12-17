@@ -82,6 +82,11 @@
 */
 extern void AT_Notify (uint32_t event, void *arg);
 
+/**
+  Clear pending response event flags before sending a new AT command.
+*/
+extern void AT_ClearResponseFlags (void);
+
 /* Generic responses */
 #define AT_RESP_OK                  0  /* "OK"                */
 #define AT_RESP_ERROR               1  /* "ERROR"             */

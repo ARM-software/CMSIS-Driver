@@ -66,7 +66,7 @@ typedef struct {
   ARM_DRIVER_USART *drv;  /* UART driver       */
   uint32_t mode;          /* UART driver mode  */
   uint32_t baudrate;      /* UART driver speed */
-  uint32_t rxc;           /* Rx buffer count   */
+  volatile uint32_t rxc;  /* Rx buffer count   */
   uint32_t rxi;           /* Rx buffer index   */
   uint32_t txi;           /* Tx buffer index   */
   uint8_t  txb;           /* Tx busy flag      */
@@ -351,8 +351,16 @@ int32_t Serial_ReadBuf(uint8_t *buf, uint32_t len) {
   uint32_t n;
   uint32_t i, k;
 
-  n  = Com.rxc + Com.drv->GetRxCount();
+  /* Sample completed count before the current transfer count. */
+  n  = Com.rxc;
+  n += Com.drv->GetRxCount();
   n -= Com.rxi;
+
+  if (n > SERIAL_RXBUF_SZ) {
+    /* The callback has restarted Receive() (count cleared) but has not
+       yet added the completed transfer to rxc. */
+    n += SERIAL_RXBUF_SZ;
+  }
 
   if (n > len) {
    n = len;
@@ -374,11 +382,17 @@ int32_t Serial_ReadBuf(uint8_t *buf, uint32_t len) {
 */
 uint32_t Serial_GetRxCount(void) {
   uint32_t n;
-  uint32_t u;
 
-  u  = Com.drv->GetRxCount();
-  n  = Com.rxc + u;
+  /* Sample completed count before the current transfer count. */
+  n  = Com.rxc;
+  n += Com.drv->GetRxCount();
   n -= Com.rxi;
+
+  if (n > SERIAL_RXBUF_SZ) {
+    /* The callback has restarted Receive() (count cleared) but has not
+       yet added the completed transfer to rxc. */
+    n += SERIAL_RXBUF_SZ;
+  }
 
   return (n);
 }
